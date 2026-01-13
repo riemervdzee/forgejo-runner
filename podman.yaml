@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forgejo-runner-podman
+  labels:
+    app: forgejo-runner
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: forgejo-runner
+  template:
+    metadata:
+      labels:
+        app: forgejo-runner
+    spec:
+      containers:
+        - name: podman
+          image: quay.io/podman/stable:latest
+          command:
+            - sleep
+            - infinity
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: true
+            seccompProfile:
+              type: Unconfined
+            capabilities:
+              add:
+                - SETUID
+                - SETGID
+          volumeMounts:
+            - name: podman-socket
+              mountPath: /run/podman
+            - name: containers-storage
+              mountPath: /home/podman/.local/share/containers
+      volumes:
+        - name: podman-socket
+          emptyDir: {}
+        - name: containers-storage
+          emptyDir: {}
+        - name: runner-data
+          emptyDir: {}
